@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoAnalyzer – Privacy Policy</title>
+<link rel="icon" href="logo.svg">
+<style>
+  :root { --bg:#0b0c0f; --card:#111217; --line:#22242c; --text:#eceef2; --muted:#9aa0ad; --blue:#3d9bff; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.65 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 22px 80px; }
+  header { display:flex; align-items:center; gap:16px; margin-bottom: 8px; }
+  header img { width:56px; height:56px; }
+  h1 { font-size: 30px; margin: 0; }
+  .sub { color: var(--muted); margin: 0 0 32px; }
+  h2 { font-size: 19px; margin: 34px 0 8px; }
+  p, li { color: #d3d6de; }
+  ul { padding-left: 22px; }
+  table { width:100%; border-collapse: collapse; margin: 10px 0; font-size: 15px; }
+  th, td { text-align:left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  code { background:#1a1c23; padding:1px 6px; border-radius:4px; font-size: 14px; }
+  a { color: var(--blue); }
+  .box { background: var(--card); border:1px solid var(--line); border-radius:10px; padding: 14px 18px; }
+  footer { color: var(--muted); font-size: 14px; margin-top: 48px; }
+</style>
+</head>
+<body>
+<main>
+  <header><img src="logo.svg" alt=""><h1>RoAnalyzer Privacy Policy</h1></header>
+  <p class="sub">Last updated: December 5, 2026 · applies to RoAnalyzer 0.4.2 and later</p>
+
+  <div class="box">
+    <strong>Short version:</strong> RoAnalyzer has no servers and no accounts. It doesn't collect, sell or share
+    your data. Everything it reads stays in your browser, and the only places it talks to are Roblox, Rolimons and
+    Rotility, to look up item values.
+  </div>
+
+  <h2>What RoAnalyzer is</h2>
+  <p>RoAnalyzer is a browser extension that shows item values, a trade verdict and win/loss stats on Roblox's trade
+    pages, plus lists of new Roblox limiteds and events. It is not made by, affiliated with or endorsed by Roblox
+    Corporation, Rolimons or Rotility.</p>
+
+  <h2>What it reads</h2>
+  <ul>
+    <li><strong>Trades on roblox.com</strong>: the items and Robux in trades you open, and your trade lists (including
+      your last 25 completed trades for win/loss stats). It reads these from Roblox the same way Roblox's own trades page
+      does, using your existing Roblox sign-in in your browser.</li>
+    <li><strong>Public item data</strong>: item values from Rolimons and Rotility, and Roblox's public Marketplace and
+      game charts for the Drops and Events tabs.</li>
+  </ul>
+
+  <h2>What it never does</h2>
+  <ul>
+    <li>It never reads, stores or sends your password or your Roblox login cookie (<code>.ROBLOSECURITY</code>).</li>
+    <li>It never sends, accepts, declines or changes trades, buys anything, or acts on your account.</li>
+    <li>It never sends your data to the developer or to any analytics, advertising or tracking service.</li>
+    <li>It doesn't sell or share data with anyone.</li>
+  </ul>
+
+  <h2>Who it talks to</h2>
+  <table>
+    <tr><th>Site</th><th>Why</th><th>What is sent</th></tr>
+    <tr><td>roblox.com (trades, catalog, thumbnails, explore APIs)</td><td>Read your trades, item pictures, new items and game charts</td><td>The normal requests Roblox's own site makes; your browser attaches your Roblox sign-in itself</td></tr>
+    <tr><td>rolimons.com</td><td>Item values, RAP and demand</td><td>A request for Rolimons' public item list (no personal data)</td></tr>
+    <tr><td>rotility.com</td><td>Trade values and trade volume per item</td><td>The item's ID in the page address (no personal data)</td></tr>
+  </table>
+
+  <h2>What is stored</h2>
+  <ul>
+    <li><strong>Your settings</strong> from the RoAnalyzer popup, saved with Chrome's <code>storage.sync</code> so they
+      follow your Chrome profile.</li>
+    <li><strong>Trades you've already looked at</strong>: for up to 400 trades, the trade's ID and the IDs, RAP and Robux
+      of the items in it, saved with Chrome's <code>storage.local</code> on your computer only. A sent trade never
+      changes, so this saves re-downloading it from Roblox. No usernames or account details are saved. It's deleted
+      when you uninstall RoAnalyzer.</li>
+    <li>Item values are kept in memory for up to 10 minutes and are gone when you close the tab.</li>
+  </ul>
+  <p>None of this ever leaves your browser.</p>
+
+  <h2>Permissions</h2>
+  <ul>
+    <li><code>storage</code>: save your settings and remember trades you've already looked at.</li>
+    <li>Access to <code>www.roblox.com</code>: show the panel and values on Roblox pages.</li>
+    <li>Access to <code>www.rolimons.com</code> and <code>rotility.com</code>: look up item values.</li>
+  </ul>
+
+  <h2>Children</h2>
+  <p>RoAnalyzer doesn't knowingly collect any personal information from anyone, including children.</p>
+
+  <h2>Changes</h2>
+  <p>If this policy changes, the new version will be posted on this page with a new date.</p>
+
+  <h2>Contact</h2>
+  <p>Questions? Open an issue on the project's GitHub page:
+    <a href="https://github.com/zen404-dev/RoAnalyzer/issues">github.com/zen404-dev/RoAnalyzer/issues</a></p>
+
+  <footer>Roblox is a trademark of Roblox Corporation. RoAnalyzer is an independent fan-made tool.</footer>
+</main>
+</body>
+</html>

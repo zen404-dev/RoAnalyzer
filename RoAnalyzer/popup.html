@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>RoAnalyzer</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; width: 330px; background: #0b0c0f; color: #eceef2;
+    font: 13px/1.35 "Builder Sans", Inter, system-ui, "Segoe UI", sans-serif; }
+  .head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; background: #101115; border-bottom: 1px solid #1f2129; }
+  .logo { width: 26px; height: 26px; border-radius: 7px; background: #3d9bff; display: grid; place-items: center; font-weight: 800; color: #fff; font-size: 15px; }
+  .title { font-weight: 800; font-size: 16px; flex: 1; }
+  .ver { color: #555a66; font-size: 11px; font-weight: 600; }
+  .sec { padding: 12px 16px 4px; }
+  .sec h2 { margin: 0 0 6px; font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: #7c8190; }
+  .opt { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid #16171d; }
+  .opt:last-child { border-bottom: 0; }
+  .txt { flex: 1; }
+  .txt b { display: block; font-weight: 600; font-size: 13px; }
+  .txt span { color: #7c8190; font-size: 11.5px; }
+  .sw { position: relative; width: 36px; height: 20px; flex: none; }
+  .sw input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .sw i { position: absolute; inset: 0; border-radius: 999px; background: #2a2d37; cursor: pointer; transition: background .15s; }
+  .sw i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #7c8190; transition: transform .15s, background .15s; }
+  .sw input:checked + i { background: #3d9bff; }
+  .sw input:checked + i::after { transform: translateX(16px); background: #fff; }
+  .sw input:focus-visible + i { outline: 2px solid #9fc8ff; outline-offset: 2px; }
+  .foot a, .foot button.link { color: #7fb8ff; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; text-decoration: underline; }
+  /* privacy notice */
+  #notice { display: flex; flex-direction: column; max-height: 560px; }
+  #notice[hidden], #main[hidden] { display: none; }
+  .nhead { display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 16px; background: rgba(61,155,255,.12); border-bottom: 1px solid rgba(61,155,255,.35); }
+  .nhead div { flex: 1; } .nhead b { display: block; font-size: 14px; } .nhead span { color: #9fb2cf; font-size: 11.5px; }
+  .x { all: unset; cursor: pointer; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 6px; color: #9aa0ad; font-size: 15px; }
+  .x:hover { background: rgba(255,255,255,.08); color: #fff; }
+  .x:focus-visible, .ok:focus-visible { outline: 2px solid #9fc8ff; outline-offset: 2px; }
+  .policy { overflow-y: auto; padding: 4px 16px 10px; font-size: 12px; line-height: 1.5; }
+  .policy::-webkit-scrollbar { width: 6px; } .policy::-webkit-scrollbar-thumb { background: #2a2d37; border-radius: 3px; }
+  .policy header img { display: none; } .policy h1 { font-size: 15px; margin: 10px 0 0; }
+  .policy .sub { color: #7c8190; margin: 0 0 8px; font-size: 11px; }
+  .policy h2 { font-size: 12.5px; margin: 12px 0 4px; }
+  .policy p, .policy li { color: #d3d6de; margin: 3px 0; } .policy ul { padding-left: 16px; margin: 4px 0; }
+  .policy .box { background: #111217; border: 1px solid #22242c; border-radius: 8px; padding: 8px 10px; }
+  .policy table { width: 100%; border-collapse: collapse; font-size: 11px; } .policy th, .policy td { text-align: left; padding: 4px; border-bottom: 1px solid #22242c; vertical-align: top; }
+  .policy th { color: #7c8190; } .policy code { background: #1a1c23; padding: 0 4px; border-radius: 3px; }
+  .policy a { color: #7fb8ff; } .policy footer { color: #7c8190; font-size: 11px; margin-top: 10px; }
+  .nfoot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px; border-top: 1px solid #1f2129; background: #101115; }
+  .nfoot a { color: #7fb8ff; font-size: 11.5px; }
+  .ok { all: unset; cursor: pointer; background: #3d9bff; color: #fff; font-weight: 700; padding: 7px 18px; border-radius: 7px; }
+  .ok:hover { background: #5aa9ff; }
+  .foot { padding: 10px 16px 14px; color: #555a66; font-size: 11px; border-top: 1px solid #1f2129; margin-top: 8px; }
+</style>
+</head>
+<body>
+  <div id="notice" hidden>
+    <div class="nhead"><div><b id="ntitle">Privacy policy</b><span id="nsub"></span></div><button class="x" id="nx" title="Close" aria-label="Close">✕</button></div>
+    <div class="policy" id="policy">Loading…</div>
+    <div class="nfoot"><a href="privacy.html" target="_blank">Open in a full page</a><button class="ok" id="nok">Close</button></div>
+  </div>
+  <div id="main">
+    <div class="head"><img src="icons/icon32.png" width="26" height="26" alt=""><span class="title">RoAnalyzer</span><span class="ver" id="ver"></span></div>
+    <div id="opts"></div>
+    <div class="foot">Changes apply right away on open Roblox tabs. Values from Rolimons and Rotility. · <button class="link" id="showPolicy">Privacy policy</button></div>
+  </div>
+  <script src="settings.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
