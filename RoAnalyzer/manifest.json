@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "RoAnalyzer",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "description": "Scores the Roblox trade you're looking at using Rotility trade values and Rolimons values.",
   "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
   "permissions": ["storage"],
