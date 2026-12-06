@@ -66,6 +66,8 @@ var RTA_Panel = (() => {
   .panel.min { height: auto !important; }
   .panel.min .rz:not(.e):not(.w) { display: none; }
   .panel.sizing { user-select: none; }
+  /* Narrower than the normal 392px: everything inside scales down to fit instead of being cut off. */
+  .panel > :not(.rz) { zoom: var(--fit, 1); }
   .body::-webkit-scrollbar { width: 6px; } .body::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 3px; }
   .sec { padding: 10px 12px; border-bottom: 1px solid var(--line); }
   .sec:last-child { border-bottom: 0; }
@@ -290,7 +292,14 @@ var RTA_Panel = (() => {
     });
 
     // Resize by dragging any side or corner. The size is remembered (on this computer only).
-    const MIN_W = 300, MIN_H = 160;
+    const BASE_W = 392, MIN_W = 220, MIN_H = 120;
+    // Scale the contents with the panel's width (never above normal size).
+    const fit = () => {
+      const z = Math.min(1, panel.offsetWidth / BASE_W);
+      panel.style.setProperty('--fit', z.toFixed(3));
+    };
+    if (globalThis.ResizeObserver) new ResizeObserver(fit).observe(panel);
+    fit();
     const store = globalThis.chrome && chrome.storage && chrome.storage.local;
     function applySize(w, h) {
       const maxW = window.innerWidth - 8, maxH = window.innerHeight - 8;
