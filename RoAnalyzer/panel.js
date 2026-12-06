@@ -23,8 +23,8 @@ var RTA_Panel = (() => {
   .panel.min .tabs, .panel.min .body { display: none; }
   .head { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 12px; cursor: move;
     background: var(--surface); border-bottom: 1px solid var(--line); user-select: none; }
-  .logo { width: 20px; height: 20px; border-radius: 5px; background: var(--blue); display: grid; place-items: center;
-    font-weight: 800; font-size: 12px; color: #fff; }
+  .logo { width: 22px; height: 22px; flex: none; display: block; }
+  .logo svg { width: 100%; height: 100%; display: block; }
   .title { font-weight: 700; font-size: 14px; letter-spacing: .1px; }
   .grow { flex: 1; }
   .pnl { display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px 2px 5px; border-radius: 6px;
@@ -232,7 +232,7 @@ var RTA_Panel = (() => {
     const root = host.attachShadow({ mode: 'open' });
     root.innerHTML = `<style>${CSS}</style>
       <div class="panel">
-        <div class="head"><span class="logo">R</span><span class="title">RoAnalyzer</span><span class="pnl" id="pnl" hidden></span><span class="grow"></span><span class="pill" id="type" hidden></span>
+        <div class="head"><span class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"> <defs> <linearGradient id="rta-sl" x1="0" x2="1"><stop offset="0" stop-color="#3d9bff" stop-opacity="0"/><stop offset=".5" stop-color="#5fb0ff"/><stop offset="1" stop-color="#3d9bff" stop-opacity="0"/></linearGradient> <linearGradient id="rta-glow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d9bff" stop-opacity="0"/><stop offset="1" stop-color="#3d9bff" stop-opacity=".35"/></linearGradient> </defs> <rect x="4" y="4" width="120" height="120" rx="28" fill="#0b0c0f"/> <rect x="4.5" y="4.5" width="119" height="119" rx="27.5" fill="none" stroke="#2a2d37"/> <path d="M42 96V32h26c13 0 22 8 22 20 0 9-5 15-13 18l15 26H76L63 72h-6v24z M57 45v15h10c5 0 8-3 8-7.5S72 45 67 45z" fill="#fff"/> <rect x="22" y="44" width="84" height="22" fill="url(#rta-glow)"/> <rect x="18" y="64" width="92" height="5" rx="2.5" fill="url(#rta-sl)"/> <path d="M20 38V24a4 4 0 0 1 4-4h14M90 20h14a4 4 0 0 1 4 4v14M108 90v14a4 4 0 0 1-4 4H90M38 108H24a4 4 0 0 1-4-4V90" fill="none" stroke="#3d9bff" stroke-width="7" stroke-linecap="round"/> </svg></span><span class="title">RoAnalyzer</span><span class="pnl" id="pnl" hidden></span><span class="grow"></span><span class="pill" id="type" hidden></span>
           <button class="icon" id="refresh" title="Refresh values">⟳</button><button class="icon" id="min" title="Minimize">–</button></div>
         <div class="tabs" id="tabs" hidden>
           <button class="tab on tt" data-tab="overview">Overview</button>
