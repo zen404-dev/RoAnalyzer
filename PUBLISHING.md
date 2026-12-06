@@ -9,7 +9,7 @@ What's ready in this folder:
 |---|---|
 | `RoAnalyzer-0.4.3.zip` | The file you upload to the Chrome Web Store |
 | `RoAnalyzer/icons/icon128.png` | Store icon |
-| `RoAnalyzer/icons/promo-440x280.png` | Store "small promo tile" |
+| `store/promo-440x280.png` | Store "small promo tile" |
 | `docs/index.html` + `docs/logo.svg` | Privacy policy page for GitHub Pages |
 | `STORE_LISTING.md` | Text to paste into the store form |
 
@@ -47,7 +47,7 @@ What's ready in this folder:
      a trade with the panel open, the trade list with bars, and the History tab. Win + Shift + S takes a screenshot
      on Windows; crop or resize to 1280Ã—800 in Paint (Resize â†’ Pixels, untick "Maintain aspect ratio" only if it's close).
      Blur or crop out other players' names if you want.
-   - Small promo tile: `RoAnalyzer/icons/promo-440x280.png`.
+   - Small promo tile: `store/promo-440x280.png`.
 3. **Privacy** tab:
    - Single purpose, and a justification for each permission: copy from `STORE_LISTING.md`.
    - Remote code: **No, I am not using remote code**.
