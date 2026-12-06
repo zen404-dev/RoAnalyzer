@@ -21,7 +21,7 @@ var RTA_Panel = (() => {
     contain: layout paint style; /* fixed + contained: the page scrolling never repaints it. No forced GPU layer, which made text blurry */
     -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
   }
-  .panel.min .tabs, .panel.min .body { display: none; }
+  .panel.min .tabs, .panel.min .body, .panel.min .support { display: none; }
   .head { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 12px; cursor: move;
     background: var(--surface); border-bottom: 1px solid var(--line); user-select: none; }
   .logo { width: 22px; height: 22px; flex: none; display: block; }
@@ -138,6 +138,9 @@ var RTA_Panel = (() => {
   .flag.warn { background: rgba(240,185,11,.13); color: #f5cd4a; }
   .sub { font-size: 10.5px; color: var(--dim); margin-top: 4px; }
   .empty { padding: 18px 12px; color: var(--muted); }
+  .support { flex: none; display: block; padding: 7px 12px; text-align: center; font-weight: 700; font-size: 11.5px; color: #9fc8ff;
+    text-decoration: none; background: var(--surface); border-top: 1px solid var(--line); }
+  .support:hover { color: #fff; background: rgba(61,155,255,.14); }
   .foot { padding: 8px 12px; font-size: 10.5px; color: var(--dim); border-top: 1px solid var(--line); background: var(--surface); }
   .spin { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--line-2); border-top-color: var(--blue);
     border-radius: 50%; animation: s .8s linear infinite; vertical-align: -2px; margin-right: 6px; }
@@ -246,6 +249,7 @@ var RTA_Panel = (() => {
           <button class="tab" data-tab="events">Events</button>
         </div>
         <div class="body" id="body"><div class="empty">Open a trade to analyze it.</div></div>
+        <a class="support" href="https://ko-fi.com/zen404" target="_blank" rel="noopener noreferrer">☕ Support RoAnalyzer</a>
         ${['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'].map((d) => `<div class="rz ${d}" data-d="${d}"></div>`).join('')}
       </div>`;
     document.documentElement.appendChild(host);
