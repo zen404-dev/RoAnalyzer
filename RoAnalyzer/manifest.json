@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "RoAnalyzer",
-  "version": "0.4.7",
+  "version": "0.4.8",
   "description": "Trade values, verdicts and win/loss stats right on your Roblox trades, plus new Roblox limiteds and events.",
   "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
   "permissions": ["storage"],

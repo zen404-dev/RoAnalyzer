@@ -202,7 +202,7 @@
   const KEY = 'tradeCache';
   let diskCache = null;
   function loadDisk() {
-    if (!diskCache) diskCache = new Promise((r) => (local ? local.get(KEY, (v) => r((v && v[KEY]) || {})) : r({})));
+    if (!diskCache) diskCache = new Promise((r) => (local ? (() => { try { local.get(KEY, (v) => r((v && v[KEY]) || {})); } catch (_) { r({}); } })() : r({})));
     return diskCache;
   }
   let saveTimer = null;
@@ -214,7 +214,8 @@
     saveTimer = setTimeout(() => {
       const ids = Object.keys(c);
       if (ids.length > 400) ids.sort((a, b) => c[a].at - c[b].at).slice(0, ids.length - 400).forEach((k) => delete c[k]);
-      if (local) local.set({ [KEY]: c });
+      // try: after RoAnalyzer is reloaded or updated, this old copy in an open tab can no longer save.
+      if (local) { try { local.set({ [KEY]: c }); } catch (_) {} }
     }, 1000);
   }
 

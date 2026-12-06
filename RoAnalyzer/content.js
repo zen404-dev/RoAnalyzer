@@ -19,12 +19,15 @@
 
   function send(msg) {
     return new Promise((resolve, reject) => {
-      runtime.sendMessage(msg, (res) => {
-        const err = globalThis.chrome && chrome.runtime && chrome.runtime.lastError;
-        if (err) return reject(new Error(err.message));
-        if (!res) return reject(new Error('no response'));
-        res.ok ? resolve(res.value) : reject(new Error(res.error));
-      });
+      const STALE = 'RoAnalyzer was updated. Refresh this page.';
+      try {
+        runtime.sendMessage(msg, (res) => {
+          const err = globalThis.chrome && chrome.runtime && chrome.runtime.lastError;
+          if (err) return reject(new Error(/context invalidated/i.test(err.message) ? STALE : err.message));
+          if (!res) return reject(new Error('no response'));
+          res.ok ? resolve(res.value) : reject(new Error(res.error));
+        });
+      } catch (_) { reject(new Error(STALE)); }
     });
   }
 

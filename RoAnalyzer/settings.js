@@ -30,7 +30,7 @@ var RTA_Settings = (() => {
 
   const ready = new Promise((resolve) => {
     if (!store) return resolve(current);
-    store.get(DEFAULTS, (v) => { current = { ...DEFAULTS, ...v }; resolve(current); });
+    try { store.get(DEFAULTS, (v) => { current = { ...DEFAULTS, ...v }; resolve(current); }); } catch (_) { resolve(current); }
   });
   if (store) chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'sync') return;
@@ -41,7 +41,7 @@ var RTA_Settings = (() => {
   return {
     DEFAULTS, LABELS, ready,
     get: (k) => current[k],
-    set: (k, v) => { current[k] = v; if (store) store.set({ [k]: v }); listeners.forEach((f) => f(current)); },
+    set: (k, v) => { current[k] = v; if (store) { try { store.set({ [k]: v }); } catch (_) {} } listeners.forEach((f) => f(current)); },
     onChange: (f) => listeners.push(f)
   };
 })();
