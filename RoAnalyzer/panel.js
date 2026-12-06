@@ -53,7 +53,18 @@ var RTA_Panel = (() => {
   .tab.on { color: #9fb2ff; background: var(--blue-bg); }
   .tab .n { color: var(--dim); font-weight: 600; margin-left: 4px; }
   .tab.on .n { color: #7d92ee; }
-  .body { overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; }
+  .body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; }
+  /* resize handles on every side and corner */
+  .rz { position: absolute; z-index: 5; }
+  .rz.n, .rz.s { left: 8px; right: 8px; height: 6px; cursor: ns-resize; }
+  .rz.e, .rz.w { top: 8px; bottom: 8px; width: 6px; cursor: ew-resize; }
+  .rz.n { top: 0; } .rz.s { bottom: 0; } .rz.e { right: 0; } .rz.w { left: 0; }
+  .rz.ne, .rz.nw, .rz.se, .rz.sw { width: 12px; height: 12px; }
+  .rz.ne { top: 0; right: 0; cursor: nesw-resize; } .rz.sw { bottom: 0; left: 0; cursor: nesw-resize; }
+  .rz.nw { top: 0; left: 0; cursor: nwse-resize; } .rz.se { bottom: 0; right: 0; cursor: nwse-resize; }
+  .panel.min { height: auto !important; }
+  .panel.min .rz:not(.e):not(.w) { display: none; }
+  .panel.sizing { user-select: none; }
   .body::-webkit-scrollbar { width: 6px; } .body::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 3px; }
   .sec { padding: 10px 12px; border-bottom: 1px solid var(--line); }
   .sec:last-child { border-bottom: 0; }
@@ -232,6 +243,7 @@ var RTA_Panel = (() => {
           <button class="tab" data-tab="events">Events</button>
         </div>
         <div class="body" id="body"><div class="empty">Open a trade to analyze it.</div></div>
+        ${['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'].map((d) => `<div class="rz ${d}" data-d="${d}"></div>`).join('')}
       </div>`;
     document.documentElement.appendChild(host);
 
@@ -272,6 +284,68 @@ var RTA_Panel = (() => {
         panel.style.right = 'auto';
       };
       const up = () => { window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up); };
+      window.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', up);
+    });
+
+    // Resize by dragging any side or corner. The size is remembered (on this computer only).
+    const MIN_W = 300, MIN_H = 160;
+    const store = globalThis.chrome && chrome.storage && chrome.storage.local;
+    function applySize(w, h) {
+      const maxW = window.innerWidth - 8, maxH = window.innerHeight - 8;
+      if (w) panel.style.width = Math.round(Math.min(Math.max(w, MIN_W), maxW)) + 'px';
+      if (h) { panel.style.height = Math.round(Math.min(Math.max(h, MIN_H), maxH)) + 'px'; panel.style.maxHeight = 'none'; }
+    }
+    if (store) {
+      try {
+        store.get('panelSize', (v) => {
+          const s = v && v.panelSize;
+          if (s && Number.isFinite(s.w) && Number.isFinite(s.h)) applySize(s.w, s.h);
+        });
+      } catch (_) { /* extension reloaded: keep the default size */ }
+    }
+    panel.addEventListener('mousedown', (e) => {
+      const h = e.target.closest('.rz');
+      if (!h) return;
+      e.preventDefault(); e.stopPropagation();
+      const d = h.dataset.d;
+      const r = panel.getBoundingClientRect();
+      // Pin by left/top so dragging the left or top edge works.
+      panel.style.left = r.left + 'px'; panel.style.top = r.top + 'px'; panel.style.right = 'auto';
+      const sx = e.clientX, sy = e.clientY;
+      panel.classList.add('sizing');
+      let raf = 0, last = null;
+      const step = () => {
+        raf = 0;
+        const dx = last.clientX - sx, dy = last.clientY - sy;
+        let w = r.width, ht = r.height, left = r.left, top = r.top;
+        if (d.includes('e')) w = r.width + dx;
+        if (d.includes('w')) { w = r.width - dx; }
+        if (d.includes('s')) ht = r.height + dy;
+        if (d.includes('n')) { ht = r.height - dy; }
+        // Keep the panel on screen: growing right/down stops at the window's edge.
+        const maxW = d.includes('w') ? r.right : window.innerWidth - r.left - 4;
+        const maxH = d.includes('n') ? r.bottom : window.innerHeight - r.top - 4;
+        w = Math.max(Math.min(w, maxW), Math.min(MIN_W, maxW));
+        ht = Math.max(Math.min(ht, maxH), Math.min(MIN_H, maxH));
+        if (d.includes('w')) left = Math.max(0, r.right - w);
+        if (d.includes('n')) top = Math.max(0, r.bottom - ht);
+        panel.style.width = w + 'px';
+        panel.style.left = left + 'px';
+        if (!panel.classList.contains('min')) {
+          panel.style.height = ht + 'px'; panel.style.maxHeight = 'none';
+          panel.style.top = top + 'px';
+        }
+      };
+      const move = (ev) => { last = ev; if (!raf) raf = requestAnimationFrame(step); };
+      const up = () => {
+        window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up);
+        if (raf) cancelAnimationFrame(raf);
+        panel.classList.remove('sizing');
+        const b = panel.getBoundingClientRect();
+        const size = { w: Math.round(b.width), h: Math.round(parseFloat(panel.style.height) || b.height) };
+        if (store) { try { store.set({ panelSize: size }); } catch (_) {} }
+      };
       window.addEventListener('mousemove', move);
       window.addEventListener('mouseup', up);
     });
