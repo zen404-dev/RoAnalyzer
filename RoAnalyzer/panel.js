@@ -18,7 +18,8 @@ var RTA_Panel = (() => {
     background: var(--bg); border: 1px solid var(--line-2); border-radius: 10px;
     box-shadow: 0 18px 48px rgba(0,0,0,.6); overflow: hidden;
     font-variant-numeric: tabular-nums;
-    contain: layout paint style; will-change: transform; transform: translateZ(0); /* own layer: no repaint while the page scrolls */
+    contain: layout paint style; /* fixed + contained: the page scrolling never repaints it. No forced GPU layer, which made text blurry */
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
   }
   .panel.min .tabs, .panel.min .body { display: none; }
   .head { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 12px; cursor: move;
@@ -279,8 +280,8 @@ var RTA_Panel = (() => {
       const rect = panel.getBoundingClientRect();
       const dx = e.clientX - rect.left, dy = e.clientY - rect.top;
       const move = (ev) => {
-        panel.style.left = Math.max(0, ev.clientX - dx) + 'px';
-        panel.style.top = Math.max(0, ev.clientY - dy) + 'px';
+        panel.style.left = Math.round(Math.max(0, ev.clientX - dx)) + 'px';
+        panel.style.top = Math.round(Math.max(0, ev.clientY - dy)) + 'px';
         panel.style.right = 'auto';
       };
       const up = () => { window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up); };
@@ -311,7 +312,7 @@ var RTA_Panel = (() => {
       const d = h.dataset.d;
       const r = panel.getBoundingClientRect();
       // Pin by left/top so dragging the left or top edge works.
-      panel.style.left = r.left + 'px'; panel.style.top = r.top + 'px'; panel.style.right = 'auto';
+      panel.style.left = Math.round(r.left) + 'px'; panel.style.top = Math.round(r.top) + 'px'; panel.style.right = 'auto';
       const sx = e.clientX, sy = e.clientY;
       panel.classList.add('sizing');
       let raf = 0, last = null;
@@ -330,11 +331,11 @@ var RTA_Panel = (() => {
         ht = Math.max(Math.min(ht, maxH), Math.min(MIN_H, maxH));
         if (d.includes('w')) left = Math.max(0, r.right - w);
         if (d.includes('n')) top = Math.max(0, r.bottom - ht);
-        panel.style.width = w + 'px';
-        panel.style.left = left + 'px';
+        panel.style.width = Math.round(w) + 'px';
+        panel.style.left = Math.round(left) + 'px';
         if (!panel.classList.contains('min')) {
-          panel.style.height = ht + 'px'; panel.style.maxHeight = 'none';
-          panel.style.top = top + 'px';
+          panel.style.height = Math.round(ht) + 'px'; panel.style.maxHeight = 'none';
+          panel.style.top = Math.round(top) + 'px';
         }
       };
       const move = (ev) => { last = ev; if (!raf) raf = requestAnimationFrame(step); };
