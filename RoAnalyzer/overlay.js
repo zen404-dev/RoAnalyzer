@@ -18,6 +18,7 @@
   .rta-ov { font-family: inherit; }
   .rta-ov.rta-val { display:flex; align-items:center; gap:4px; font-weight:700; font-size:14px; line-height:1.4; color:${BLUE}; margin-top:1px; text-decoration:none; }
   .rta-ov.rta-val.rta-onpic { position:absolute; top:6px; left:6px; z-index:2; margin:0; font-size:12px; padding:1px 6px 1px 2px; border-radius:5px; background:rgba(15,16,20,.85); }
+  .rta-ov.rta-val.rta-inline { display:inline-flex; margin:0 0 0 10px; vertical-align:middle; }
   a.rta-ov.rta-val:hover { text-decoration:underline; color:${BLUE}; }
   .rta-ov .rta-tag { display:inline-grid; place-items:center; width:15px; height:15px; border-radius:4px; background:${BLUE}; color:#fff; font-size:10px; font-weight:800; line-height:1; }
   .rta-ov .rta-p { font-size:10px; font-weight:800; color:#fff; background:#f6465d; border-radius:3px; padding:0 4px; margin-left:2px; }
@@ -172,7 +173,13 @@
       if (box && box.getBoundingClientRect().width >= 80) {
         if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
         v.classList.add('rta-onpic'); box.appendChild(v);
-      } else card.appendChild(v);
+      } else {
+        // Offer / Request rows: right next to the Robux price, not under it.
+        const w = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+        let price = null;
+        while (w.nextNode()) if (!ours(w.currentNode) && /^[\d,]{2,}$/.test(w.currentNode.nodeValue.trim())) { price = w.currentNode.parentElement; break; }
+        if (price) { v.classList.add('rta-inline'); price.style.whiteSpace = 'nowrap'; price.appendChild(v); } else card.appendChild(v);
+      }
     }
 
     // Totals + gain boxes under each "Total Value:" (first = give, second = get).
