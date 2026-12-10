@@ -13,7 +13,7 @@ var RTA_Settings = (() => {
     panelEverywhere: true // small panel with Drops/Events on non-trade pages
   };
   const LABELS = {
-    values: { title: 'Values', keys: { tradeValues: ['Values on trade window', 'Rolimons value under every item in the open trade.'],
+    values: { title: 'Values', keys: { tradeValues: ['Values on trade window', 'Rolimons value under every item in trades and the trade builder.'],
       gainBoxes: ['RAP / Value gain boxes', 'Shows how much RAP and value you gain or lose.'],
       listBars: ['Values on trade lists', 'Bar next to each trade: what you give vs. get.'] } },
     analysis: { title: 'Analysis', keys: { panel: ['RoAnalyzer panel', 'Verdict, trade value (Rotility), demand and flags.'],

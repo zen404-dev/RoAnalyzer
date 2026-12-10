@@ -98,18 +98,51 @@
 
   function clearTrade() { document.querySelectorAll('.rta-val, .rta-total, .rta-diffs').forEach((e) => e.remove()); }
 
+  // Trade builder (/users/<id>/trade): item cards in both inventories and in
+  // Your Offer / Your Request, matched by name to ids Roblox's inventory sent.
+  function screenCards(used) {
+    if (!/\/trade/i.test(location.pathname) || !S.nameToId.size) return [];
+    const names = [...S.nameToId.keys()];
+    const out = [];
+    for (const [n, raw] of snapshot()) {
+      if (used.has(n) || raw.length > 120) continue;
+      const s = raw.toLowerCase();
+      let id = S.nameToId.get(s);
+      if (!id) {
+        const cut = s.replace(/(\.\.\.|…)$/, '').trim();
+        if (cut === s || cut.length < 4) continue;
+        const hits = names.filter((k) => k.startsWith(cut));
+        if (hits.length !== 1) continue; // ambiguous short name: skip rather than guess
+        id = S.nameToId.get(hits[0]);
+      }
+      used.add(n);
+      out.push([n, { assetId: id }]);
+    }
+    return out;
+  }
+
   async function decorateTrade() {
     const t = S.current();
-    if (!t || !opt('tradeValues')) return clearTrade();
-    const all = [...t.give.items, ...t.get.items];
-    await loadValues(all.map((i) => i.assetId));
-
+    if (!opt('tradeValues')) return clearTrade();
     const used = new Set();
-    for (const item of all) {
-      const nameNode = findCardName(item, used);
-      if (!nameNode) continue;
-      used.add(nameNode);
+    const pairs = [];
+    if (t) {
+      await loadValues([...t.give.items, ...t.get.items].map((i) => i.assetId));
+      for (const item of [...t.give.items, ...t.get.items]) {
+        const n = findCardName(item, used);
+        if (n) { used.add(n); pairs.push([n, item]); }
+      }
+    }
+    const extra = screenCards(used);
+    if (extra.length) { await loadValues(extra.map(([, i]) => i.assetId)); pairs.push(...extra); }
+    if (!t && !pairs.length) return clearTrade();
+
+    const seen = new Set();
+    for (const [nameNode, item] of pairs) {
+      if (!nameNode.isConnected) continue;
       const card = cardOf(nameNode);
+      if (seen.has(card)) continue;
+      seen.add(card);
       const r = R(item);
       const sig = [item.assetId, valOf(item), opt('flagProjected'), opt('itemLinks')].join('|');
       const existing = card.querySelectorAll('.rta-val');
@@ -124,8 +157,9 @@
     }
 
     // Totals + gain boxes under each "Total Value:" (first = give, second = get).
+    if (!t) return;
     const sides = [t.give, t.get];
-    const key = [all.map((i) => i.assetId).join(','), opt('gainBoxes'), opt('postTax')].join('|');
+    const key = [[...t.give.items, ...t.get.items].map((i) => i.assetId).join(','), opt('gainBoxes'), opt('postTax')].join('|');
     textNodes(/^total value:?$/i).slice(0, 2).forEach((n, i) => {
       let row = n.parentElement;
       while (row.parentElement && row.parentElement !== document.body && ownText(row.parentElement).trim().length < 60) row = row.parentElement;
