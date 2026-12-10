@@ -17,6 +17,7 @@
   style.textContent = `
   .rta-ov { font-family: inherit; }
   .rta-ov.rta-val { display:flex; align-items:center; gap:4px; font-weight:700; font-size:14px; line-height:1.4; color:${BLUE}; margin-top:1px; text-decoration:none; }
+  .rta-ov.rta-val.rta-onpic { position:absolute; top:6px; left:6px; z-index:2; margin:0; font-size:12px; padding:1px 6px 1px 2px; border-radius:5px; background:rgba(15,16,20,.85); }
   a.rta-ov.rta-val:hover { text-decoration:underline; color:${BLUE}; }
   .rta-ov .rta-tag { display:inline-grid; place-items:center; width:15px; height:15px; border-radius:4px; background:${BLUE}; color:#fff; font-size:10px; font-weight:800; line-height:1; }
   .rta-ov .rta-p { font-size:10px; font-weight:800; color:#fff; background:#f6465d; border-radius:3px; padding:0 4px; margin-left:2px; }
@@ -43,7 +44,17 @@
     if (got) for (const id of need) roli.set(id, got[id] || null);
   }
   const R = (it) => roli.get(String(it.assetId));
-  const valOf = (it) => { const r = R(it); return r && r.value > 0 ? r.value : r && r.rap > 0 ? r.rap : it.rap; };
+  // Items Rolimons doesn't list (often new limiteds): ask Rotility, one page per such item.
+  const roti = new Map(); // assetId -> {rtv, rap} | null
+  async function loadMissing(items) {
+    const need = [...new Set(items.filter((i) => !(valOf(i) > 0)).map((i) => String(i.assetId)))].filter((id) => !roti.has(id));
+    await Promise.all(need.map((id) => S.send({ type: 'rotility', id })
+      .then((html) => { const p = RTA_Parser.parseRotility(html, id); roti.set(id, p && (p.rtv || p.rap) ? { rtv: p.rtv, rap: p.rap } : null); })
+      .catch(() => roti.set(id, null))));
+  }
+  const T = (it) => roti.get(String(it.assetId));
+  const valOf = (it) => { const r = R(it), q = T(it); return r && r.value > 0 ? r.value : r && r.rap > 0 ? r.rap : it.rap > 0 ? it.rap : q ? q.rtv || q.rap : null; };
+  const srcOf = (it) => { const r = R(it); return r && r.value > 0 ? 'Rolimons value' : r && r.rap > 0 ? 'No Rolimons value, showing RAP' : it.rap > 0 ? 'RAP' : T(it) && T(it).rtv ? 'Rotility trade value (not on Rolimons)' : 'RAP from Rotility (not on Rolimons)'; };
   const rapOf = (it) => (it.rap != null ? it.rap : R(it) ? R(it).rap : null);
   const robuxVal = (side) => (side.robux || 0) * (opt('postTax') ? 0.7 : 1);
   const total = (side, f) => side.items.reduce((t, i) => t + (f(i) || 0), 0) + robuxVal(side);
@@ -136,6 +147,7 @@
     const extra = screenCards(used);
     if (extra.length) { await loadValues(extra.map(([, i]) => i.assetId)); pairs.push(...extra); }
     if (!t && !pairs.length) return clearTrade();
+    await loadMissing(pairs.map(([, i]) => i));
 
     const seen = new Set();
     for (const [nameNode, item] of pairs) {
@@ -148,12 +160,19 @@
       const existing = card.querySelectorAll('.rta-val');
       if (existing.length === 1 && existing[0].dataset.sig === sig) continue;
       existing.forEach((x) => x.remove());
+      if (!(valOf(item) > 0)) continue; // no value anywhere: show nothing rather than a guess
       const proj = opt('flagProjected') && r && r.projected ? '<span class="rta-p" title="Projected: RAP is inflated above real sales">P</span>' : '';
       const v = el(opt('itemLinks') ? 'a' : 'div', 'rta-val', `<span class="rta-tag">V</span>${fmt(valOf(item))}${proj}`);
       v.dataset.sig = sig;
       if (opt('itemLinks')) { v.href = 'https://www.rolimons.com/item/' + item.assetId; v.target = '_blank'; v.rel = 'noopener'; }
-      v.title = r && r.value > 0 ? 'Rolimons value' : 'No Rolimons value, showing RAP';
-      card.appendChild(v);
+      v.title = srcOf(item);
+      // Big inventory tiles clip anything below the name: sit on the picture instead.
+      const pic = card.querySelector('img, thumbnail-2d, .thumbnail-2d-container');
+      const box = pic && (pic.tagName === 'IMG' ? pic.parentElement : pic);
+      if (box && box.getBoundingClientRect().width >= 80) {
+        if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
+        v.classList.add('rta-onpic'); box.appendChild(v);
+      } else card.appendChild(v);
     }
 
     // Totals + gain boxes under each "Total Value:" (first = give, second = get).
